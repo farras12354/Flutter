@@ -1,8 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 import db from '../config/db';
+import { verifyToken } from '../middleware/auth';
 
 const router = Router();
+
+// Semua endpoint bookings wajib login (Bearer token)
+router.use(verifyToken);
 
 // GET all bookings
 router.get('/', (req: Request, res: Response) => {
