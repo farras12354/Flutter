@@ -76,12 +76,12 @@ class _RegisterPageState extends State<RegisterPage> {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF1F2),
+                          color: const Color(0xFFF3F4F6),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Icon(
                           Icons.person_add_rounded,
-                          color: Color(0xFFEF4444),
+                          color: Color(0xFF111827),
                           size: 30,
                         ),
                       ),
@@ -204,7 +204,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       FilledButton(
                         onPressed: _isLoading ? null : _register,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFEF4444),
+                          backgroundColor: const Color(0xFF111827),
                           minimumSize: const Size.fromHeight(52),
                         ),
                         child: _isLoading

@@ -38,7 +38,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
               ),
               child: const Icon(
                 Icons.directions_car_rounded,
-                color: Color(0xFFEF4444),
+                color: Color(0xFF111827),
                 size: 22,
               ),
             ),
@@ -55,7 +55,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
             child: FilledButton(
               onPressed: _goToLogin,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
+                backgroundColor: const Color(0xFF111827),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -91,7 +91,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withOpacity(0.2),
+                          color: const Color(0xFF111827).withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Text(
@@ -137,7 +137,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
                             ),
                           ),
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFEF4444),
+                            backgroundColor: const Color(0xFF111827),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -265,7 +265,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
                   children: [
                     const Icon(
                       Icons.directions_car_filled_rounded,
-                      color: Color(0xFFEF4444),
+                      color: Color(0xFF111827),
                       size: 44,
                     ),
                     const SizedBox(height: 10),
@@ -287,7 +287,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
                     FilledButton(
                       onPressed: _goToLogin,
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFEF4444),
+                        backgroundColor: const Color(0xFF111827),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 28,
                           vertical: 12,
@@ -348,7 +348,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
               color: const Color(0xFFFFF1F2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFFEF4444), size: 24),
+            child: Icon(icon, color: const Color(0xFF111827), size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -389,7 +389,7 @@ class _CarRentalLandingPageState extends State<CarRentalLandingPage> {
       children: [
         CircleAvatar(
           radius: 14,
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: const Color(0xFF111827),
           child: Text(
             number,
             style: const TextStyle(

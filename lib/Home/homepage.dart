@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'detail_mobil.dart';
 import 'landingpage.dart';
 import 'login.dart';
+import 'pesanan_page.dart';
+import 'profil_page.dart';
 import 'tambah_mobil.dart';
 
 class HomePage extends StatefulWidget {
@@ -32,6 +34,39 @@ class _HomePageState extends State<HomePage> {
   List<Map<String, dynamic>> _cars = [];
   bool _isLoading = true;
   String? _errorMessage;
+  int _selectedNavIndex = 0;
+
+  DateTime _startDate = DateTime.now();
+  DateTime _endDate = DateTime.now().add(const Duration(days: 2));
+
+  String _formatDate(DateTime d) {
+    final m = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '$m/$day/${d.year}';
+  }
+
+  Future<void> _pickDate(bool isStart) async {
+    final initial = isStart ? _startDate : _endDate;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked == null) return;
+    setState(() {
+      if (isStart) {
+        _startDate = picked;
+        if (_endDate.isBefore(_startDate)) {
+          _endDate = _startDate.add(const Duration(days: 1));
+        }
+      } else {
+        _endDate = picked.isBefore(_startDate)
+            ? _startDate.add(const Duration(days: 1))
+            : picked;
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -196,6 +231,11 @@ String get _carsApiUrl {
         }
       }
 
+      loadedCars.sort((a, b) {
+        final idA = int.tryParse(a['id']?.toString() ?? '0') ?? 0;
+        final idB = int.tryParse(b['id']?.toString() ?? '0') ?? 0;
+        return idB.compareTo(idA);
+      });
       setState(() {
         _cars = loadedCars;
         _isLoading = false;
@@ -248,7 +288,7 @@ String get _carsApiUrl {
                   ),
                   child: const Icon(
                     Icons.directions_car_rounded,
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFF111827),
                     size: 32,
                   ),
                 ),
@@ -353,7 +393,7 @@ String get _carsApiUrl {
                     }
                   : null,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
+                backgroundColor: const Color(0xFF111827),
                 disabledBackgroundColor: Colors.grey.shade400,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
@@ -392,7 +432,7 @@ String get _carsApiUrl {
               );
             },
             style:
-                FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+                FilledButton.styleFrom(backgroundColor: const Color(0xFF111827)),
             child: const Text('Keluar'),
           ),
         ],
@@ -450,14 +490,14 @@ String get _carsApiUrl {
       } else {
         final body = await response.stream.bytesToString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: const Color(0xFFEF4444), content: Text('Gagal: $body')),
+          SnackBar(backgroundColor: const Color(0xFF111827), content: Text('Gagal: $body')),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(backgroundColor: const Color(0xFFEF4444), content: Text('Error: $e')),
+        SnackBar(backgroundColor: const Color(0xFF111827), content: Text('Error: $e')),
       );
     }
   }
@@ -476,7 +516,7 @@ String get _carsApiUrl {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF111827)),
             child: const Text('Hapus'),
           ),
         ],
@@ -516,14 +556,14 @@ String get _carsApiUrl {
       } else {
         final body = await response.stream.bytesToString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: const Color(0xFFEF4444), content: Text('Gagal: $body')),
+          SnackBar(backgroundColor: const Color(0xFF111827), content: Text('Gagal: $body')),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(backgroundColor: const Color(0xFFEF4444), content: Text('Error: $e')),
+        SnackBar(backgroundColor: const Color(0xFF111827), content: Text('Error: $e')),
       );
     }
   }
@@ -555,7 +595,7 @@ String get _carsApiUrl {
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFF111827),
                   ),
                 ),
               ),
@@ -579,7 +619,7 @@ String get _carsApiUrl {
       child: const Icon(
         Icons.directions_car_filled_rounded,
         size: 64,
-        color: Color(0xFFEF4444),
+        color: Color(0xFF111827),
       ),
     );
   }
@@ -619,36 +659,55 @@ String get _carsApiUrl {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      floatingActionButton: FloatingActionButton.extended(
-          onPressed: () async {
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const TambahMobilPage()),
-            );
-            if (result == true) _fetchCars();
-          },
-          backgroundColor: const Color(0xFFEF4444),
-          icon: const Icon(Icons.add_rounded, color: Colors.white),
-          label: const Text(
-            'Tambah Mobil',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      backgroundColor: const Color(0xFFFAFAFA),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedNavIndex,
+        onTap: (idx) => setState(() => _selectedNavIndex = idx),
+        backgroundColor: Colors.white,
+        selectedItemColor: const Color(0xFF111827),
+        unselectedItemColor: const Color(0xFF6B7280),
+        selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: const TextStyle(fontSize: 12),
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home_rounded),
+            label: 'Beranda',
           ),
-        ),
+          BottomNavigationBarItem(
+            icon: Badge(
+              label: const Text('1'),
+              backgroundColor: const Color(0xFFD9532F),
+              child: const Icon(Icons.receipt_long_outlined),
+            ),
+            label: 'Pesanan',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline_rounded),
+            label: 'Profil',
+          ),
+        ],
+      ),
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFFE2E8F0)),
+        ),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F2),
+                color: const Color(0xFFF3F4F6),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.directions_car_rounded,
-                color: Color(0xFFEF4444),
+                color: Color(0xFF111827),
                 size: 20,
               ),
             ),
@@ -668,52 +727,205 @@ String get _carsApiUrl {
           IconButton(
             tooltip: 'Keluar',
             onPressed: _logout,
-            icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
+            icon: const Icon(Icons.logout_rounded, color: Color(0xFF111827)),
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
-        child: RefreshIndicator(
+        child: _selectedNavIndex == 1
+            ? const PesananPage()
+            : _selectedNavIndex == 2
+                ? const ProfilPage()
+                : RefreshIndicator(
           onRefresh: _fetchCars,
-          color: const Color(0xFFEF4444),
+          color: const Color(0xFF111827),
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              // Top Greeting Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Halo, Selamat datang 👋',
-                        style:
-                            TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        UserSession.currentUserEmail.isNotEmpty
-                            ? UserSession.currentUserEmail
-                            : 'Pelanggan',
-                        style: const TextStyle(
-                            color: Color(0xFF64748B), fontSize: 13),
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'TAPOS • DEPOK, JAWA BARAT',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.8,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Halo, ${UserSession.currentUserEmail.isNotEmpty ? UserSession.currentUserEmail.split('@').first : 'Pelanggan'}',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF111827),
+                            letterSpacing: -0.4,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                  CircleAvatar(
-                    backgroundColor: const Color(0xFFFFF1F2),
-                    child: Text(
-                      UserSession.currentUserEmail.isNotEmpty
-                          ? UserSession.currentUserEmail[0].toUpperCase()
-                          : 'U',
-                      style: const TextStyle(
-                        color: Color(0xFFEF4444),
-                        fontWeight: FontWeight.bold,
-                      ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 3.5,
+                          backgroundColor: Color(0xFF10B981),
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'SIM A Aktif',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+
+              // Jadwal Sewa Card
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'JADWAL SEWA',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.8,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF1EB),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${_endDate.difference(_startDate).inDays.clamp(1, 365)} Hari Sewa',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFD9532F),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => _pickDate(true),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFAFAFA),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE5E7EB)),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Mulai',
+                                        style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _formatDate(_startDate),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF111827),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF374151)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => _pickDate(false),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFAFAFA),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE5E7EB)),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Selesai',
+                                        style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _formatDate(_endDate),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF111827),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF374151)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               TextField(
@@ -736,13 +948,18 @@ String get _carsApiUrl {
                   filled: true,
                   fillColor: Colors.white,
                   isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF0F172A), width: 1.2),
                   ),
                 ),
               ),
@@ -759,10 +976,22 @@ String get _carsApiUrl {
                       child: ChoiceChip(
                         label: Text(cat),
                         selected: isSelected,
-                        selectedColor: const Color(0xFFEF4444),
+                        showCheckmark: false,
+                        backgroundColor: Colors.white,
+                        selectedColor: const Color(0xFF111827),
+                        side: BorderSide(
+                          color: isSelected
+                              ? const Color(0xFF111827)
+                              : const Color(0xFFE5E7EB),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black87,
-                          fontWeight: FontWeight.bold,
+                          color: isSelected
+                              ? Colors.white
+                              : const Color(0xFF374151),
+                          fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),
                         onSelected: (_) {
@@ -780,18 +1009,30 @@ String get _carsApiUrl {
                 children: [
                   Text(
                     _isLoading
-                        ? 'Memuat Mobil...'
-                        : 'Mobil Pilihan (${filteredCars.length})',
+                        ? 'MEMUAT ARMADA...'
+                        : 'ARMADA DEPOK (${filteredCars.length})',
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: Color(0xFF374151),
+                    ),
                   ),
                   if (_isLoading)
                     const SizedBox(
-                      width: 18,
-                      height: 18,
+                      width: 16,
+                      height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFFEF4444),
+                        color: Color(0xFF111827),
+                      ),
+                    )
+                  else
+                    const Text(
+                      'Antar ke alamat tersedia',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7280),
                       ),
                     ),
                 ],
@@ -811,7 +1052,7 @@ String get _carsApiUrl {
                   ),
                   child: Column(
                     children: [
-                      const CircularProgressIndicator(color: Color(0xFFEF4444)),
+                      const CircularProgressIndicator(color: Color(0xFF111827)),
                       const SizedBox(height: 16),
                       const Text(
                         'Memuat data dari API...',
@@ -847,7 +1088,7 @@ String get _carsApiUrl {
                       const Icon(
                         Icons.cloud_off_rounded,
                         size: 48,
-                        color: Color(0xFFEF4444),
+                        color: Color(0xFF111827),
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -869,7 +1110,7 @@ String get _carsApiUrl {
                       FilledButton.icon(
                         onPressed: _fetchCars,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFEF4444),
+                          backgroundColor: const Color(0xFF111827),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -962,7 +1203,7 @@ String get _carsApiUrl {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFEF4444),
+                                          color: const Color(0xFF111827),
                                           borderRadius: BorderRadius.circular(20),
                                         ),
                                         child: const Row(
@@ -971,30 +1212,6 @@ String get _carsApiUrl {
                                             Icon(Icons.add_a_photo_rounded, color: Colors.white, size: 14),
                                             SizedBox(width: 4),
                                             Text('Tambah Foto', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                // Tombol hapus gambar
-                                if (car['image'] != null && car['image'].toString().startsWith('http'))
-                                  Positioned(
-                                    bottom: 8,
-                                    right: 8,
-                                    child: GestureDetector(
-                                      onTap: () => _deleteImageForCar(car),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black54,
-                                          borderRadius: BorderRadius.circular(20),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.delete_outline_rounded, color: Colors.white, size: 14),
-                                            SizedBox(width: 4),
-                                            Text('Hapus Foto', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                                           ],
                                         ),
                                       ),
@@ -1099,7 +1316,7 @@ String get _carsApiUrl {
                                       ? () => _showBookingDialog(car)
                                       : null,
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: const Color(0xFFEF4444),
+                                    backgroundColor: const Color(0xFF111827),
                                     disabledBackgroundColor:
                                         Colors.grey.shade300,
                                     shape: RoundedRectangleBorder(

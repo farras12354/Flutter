@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'login.dart';
+import 'register.dart';
 import 'sewa_mobil.dart';
 
 class DetailMobilPage extends StatelessWidget {
@@ -147,6 +149,51 @@ class DetailMobilPage extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: isAvailable
                         ? () {
+                            if (UserSession.currentUserEmail.isEmpty) {
+                              showDialog(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Login Diperlukan'),
+                                  content: const Text(
+                                    'Silakan login atau daftar akun terlebih dahulu sebelum melakukan booking mobil.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx),
+                                      child: const Text('Batal'),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: () {
+                                        Navigator.pop(ctx);
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const RegisterPage(),
+                                          ),
+                                        );
+                                      },
+                                      child: const Text('Register'),
+                                    ),
+                                    FilledButton(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: const Color(0xFF111827),
+                                      ),
+                                      onPressed: () {
+                                        Navigator.pop(ctx);
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const LoginPage(),
+                                          ),
+                                        );
+                                      },
+                                      child: const Text('Login'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              return;
+                            }
                             Navigator.push(
                               context,
                               MaterialPageRoute(

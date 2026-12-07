@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'admin_homepage.dart';
 import 'homepage.dart';
 import 'register.dart';
 
@@ -81,12 +82,12 @@ class _LoginPageState extends State<LoginPage> {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF1F2),
+                          color: const Color(0xFFF3F4F6),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Icon(
                           Icons.directions_car_rounded,
-                          color: Color(0xFFEF4444),
+                          color: Color(0xFF111827),
                           size: 30,
                         ),
                       ),
@@ -160,7 +161,7 @@ class _LoginPageState extends State<LoginPage> {
                       FilledButton(
                         onPressed: _isLoading ? null : _login,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFEF4444),
+                          backgroundColor: const Color(0xFF111827),
                           minimumSize: const Size.fromHeight(52),
                         ),
                         child: _isLoading
@@ -173,22 +174,6 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               )
                             : const Text('Masuk'),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.directions_car, size: 18),
-                        label: const Text('Masuk sebagai Tamu / Demo'),
-                        onPressed: () {
-                          UserSession.currentUserEmail = _emailController.text.trim().isNotEmpty
-                              ? _emailController.text.trim()
-                              : 'tamu@rentalmobil.com';
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (_) => const HomePage()),
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                        ),
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -287,8 +272,13 @@ class _LoginPageState extends State<LoginPage> {
           content: Text(apiMessage ?? 'Berhasil masuk via API!'),
         ),
       );
+      final isAdmin = UserSession.currentUserRole == 'admin' ||
+          UserSession.currentUserRole == 'owner' ||
+          inputEmail.toLowerCase() == 'admin@rentcar.com';
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomePage()),
+        MaterialPageRoute(
+          builder: (_) => isAdmin ? const AdminHomePage() : const HomePage(),
+        ),
       );
       if (mounted) setState(() => _isLoading = false);
       return;
@@ -302,13 +292,19 @@ class _LoginPageState extends State<LoginPage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        backgroundColor: Color(0xFFEF4444),
+        backgroundColor: Color(0xFF111827),
         content: Text('Berhasil masuk!'),
       ),
     );
 
+    final isAdmin = inputEmail.toLowerCase() == 'admin@rentcar.com' ||
+        inputEmail.toLowerCase().contains('owner');
+    UserSession.currentUserRole = isAdmin ? 'admin' : 'customer';
+
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      MaterialPageRoute(
+        builder: (_) => isAdmin ? const AdminHomePage() : const HomePage(),
+      ),
     );
 
     if (mounted) {
